@@ -40,7 +40,7 @@ jobs:
                   ..
             
             cmake --build . --target install -j$(nproc)
-            zip -j /work/linux-telegram_bot_api.zip /usr/local/bin/telegram-bot-api
+            zip -j /work/linux-musl-telegram_bot_api.zip /usr/local/bin/telegram-bot-api
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
