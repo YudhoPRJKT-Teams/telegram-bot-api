@@ -16,8 +16,11 @@ jobs:
   musl:
     uses: ./.github/workflows/linux-musl-amd64.yml
 
+  windows:
+    uses: ./.github/workflows/windows-amd64.yml
+
   release:
-    needs: [debian, musl]
+    needs: [debian, musl, windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
