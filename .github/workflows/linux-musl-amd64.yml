@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     container: alpine:latest
     env:
-      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_DIR: /tmp/.ccache
     steps:
       - name: 🔽📦 Install packages
         run: |
@@ -25,7 +25,7 @@ jobs:
       - name: 💾 Restore ccache
         uses: actions/cache@v4
         with:
-          path: .ccache
+          path: /tmp/.ccache
           key: ccache-alpine-${{ github.sha }}
           restore-keys: |
             ccache-alpine-
