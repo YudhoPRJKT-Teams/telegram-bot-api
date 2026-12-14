@@ -25,10 +25,24 @@ jobs:
           pattern: "*-binary"
           merge-multiple: true
 
-      - name: ⚡ Upload to latest release
+      - name: ⚡ Upload release (baru per hari)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TZ: Asia/Jakarta
         run: |
-          TAG=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
-          echo "Uploading to $TAG"
-          gh release upload "$TAG" linux-* --clobber --repo "$GITHUB_REPOSITORY"
+          TODAY=$(date +%F)
+          PUBLISHED=$(gh release view --repo "$GITHUB_REPOSITORY" --json publishedAt -q .publishedAt 2>/dev/null || true)
+
+          if [ -n "$PUBLISHED" ] && [ "$(date -d "$PUBLISHED" +%F)" = "$TODAY" ]; then
+            TAG=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+            echo "Today's release includes ($TAG), adding to the assets"
+            gh release upload "$TAG" linux-* windows-* --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            TAG="v1.0.${{ github.run_number }}"
+            echo "Creating a new release $TAG"
+            gh release create "$TAG" linux-* windows-* \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "$TAG" \
+              --generate-notes
+          fi
