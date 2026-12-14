@@ -18,12 +18,12 @@ jobs:
           apk add --no-cache build-base clang linux-headers git zlib-dev openssl-dev gperf cmake ninja ccache tar zstd nodejs
 
       - name: 🔍 Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           submodules: recursive
 
       - name: 💾 Restore ccache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: /tmp/.ccache
           key: ccache-alpine-${{ github.sha }}
@@ -50,7 +50,7 @@ jobs:
           ccache -s
 
       - name: 📦 Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: musl-binary
           path: ${{ env.PACKAGE_NAME }}
