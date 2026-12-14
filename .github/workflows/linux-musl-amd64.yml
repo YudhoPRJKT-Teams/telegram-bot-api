@@ -1,0 +1,57 @@
+name: Build for Linux musl AMD64
+on:
+  workflow_dispatch:
+  workflow_call:
+
+env:
+  PACKAGE_NAME: "linux-musl-amd64_telegram-bot-api"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: alpine:latest
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+    steps:
+      - name: 🔽📦 Install packages
+        run: |
+          apk add --no-cache build-base clang linux-headers git zlib-dev openssl-dev gperf cmake ninja ccache tar zstd nodejs
+
+      - name: 🔍 Checkout code
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: 💾 Restore ccache
+        uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: ccache-alpine-${{ github.sha }}
+          restore-keys: |
+            ccache-alpine-
+
+      - name: 📚 Configure
+        env:
+          CC: clang
+          CXX: clang++
+        run: |
+          ccache -M 5G
+          ccache -z
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX:PATH=/usr/local \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+
+      - name: 🔨 Build telegram-bot-api
+        run: |
+          cmake --build build --target install -j$(nproc)
+          cp /usr/local/bin/telegram-bot-api "${PACKAGE_NAME}"
+          ccache -s
+
+      - name: 📦 Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: musl-binary
+          path: ${{ env.PACKAGE_NAME }}
+          if-no-files-found: error
