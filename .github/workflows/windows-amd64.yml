@@ -1,0 +1,53 @@
+name: Build for Windows AMD64
+on:
+  workflow_dispatch:
+  workflow_call:
+
+env:
+  PACKAGE_NAME: "windows-amd64_telegram-bot-api"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}\.vcpkg-cache
+    steps:
+      - name: 🔍 Checkout code
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: 💾 Restore vcpkg cache
+        uses: actions/cache@v4
+        with:
+          path: .vcpkg-cache
+          key: vcpkg-windows-${{ github.sha }}
+          restore-keys: |
+            vcpkg-windows-
+
+      - name: 🔽📦 Install dependencies (vcpkg)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path $env:VCPKG_DEFAULT_BINARY_CACHE | Out-Null
+          & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install gperf:x64-windows openssl:x64-windows zlib:x64-windows
+
+      - name: 📚 Configure
+        shell: pwsh
+        run: |
+          cmake -S . -B build -A x64 `
+            -DCMAKE_INSTALL_PREFIX:PATH="$PWD" `
+            -DCMAKE_TOOLCHAIN_FILE:FILEPATH="$env:VCPKG_INSTALLATION_ROOT\scripts\buildsystems\vcpkg.cmake"
+
+      - name: 🔨 Build telegram-bot-api
+        shell: pwsh
+        run: |
+          cmake --build build --target install --config Release --parallel
+          dir bin
+          Compress-Archive -Path bin\* -DestinationPath "$env:PACKAGE_NAME.zip"
+
+      - name: 📦 Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-binary
+          path: ${{ env.PACKAGE_NAME }}.zip
+          if-no-files-found: error
