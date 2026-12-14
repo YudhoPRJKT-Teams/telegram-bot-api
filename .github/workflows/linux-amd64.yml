@@ -19,12 +19,12 @@ jobs:
           apt-get install -y git ca-certificates zlib1g-dev libssl-dev gperf cmake ninja-build clang libc++-dev libc++abi-dev ccache zip curl
 
       - name: 🔍 Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           submodules: recursive
 
       - name: 💾 Restore ccache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: /tmp/.ccache
           key: ccache-debian-${{ github.sha }}
@@ -52,7 +52,7 @@ jobs:
           ccache -s
 
       - name: 📦 Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: debian-binary
           path: ${{ env.PACKAGE_NAME }}
