@@ -11,10 +11,10 @@ concurrency:
 
 jobs:
   debian:
-    uses: ./.github/workflows/debian.yml
+    uses: ./.github/workflows/linux-amd64.yml
 
   musl:
-    uses: ./.github/workflows/musl.yml
+    uses: ./.github/workflows/linux-musl-amd64.yml
 
   release:
     needs: [debian, musl]
